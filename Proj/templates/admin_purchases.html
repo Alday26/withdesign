@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Product Purchases</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000000 0%, #1a0033 50%, #2d004d 100%);
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .purchases-card {
+            background: rgba(20, 20, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(138, 43, 226, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #a0a0b0;
+            font-size: 16px;
+            padding: 40px 20px;
+            background: rgba(30, 30, 45, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+        }
+
+        .purchases-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: rgba(30, 30, 45, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .purchases-table th {
+            background: rgba(138, 43, 226, 0.2);
+            color: #e9d5ff;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .purchases-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+            color: #e0e0e8;
+        }
+
+        .purchases-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .purchases-table tr:hover {
+            background: rgba(138, 43, 226, 0.1);
+        }
+
+        .product-name {
+            color: #f0abfc;
+            font-weight: 600;
+        }
+
+        .seller-name {
+            color: #e9d5ff;
+        }
+
+        .purchase-stats {
+            color: #a855f7;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .checkbox-col {
+            text-align: center;
+        }
+
+        .featured-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: #8a2be2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .featured-checkbox:hover {
+            transform: scale(1.1);
+        }
+
+        .featured-badge {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .actions-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .purchases-card {
+                padding: 25px;
+            }
+            
+            .purchases-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="purchases-card">
+            <h2>Product Purchase Analytics</h2>
+
+            {% if products %}
+                <table class="purchases-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Seller</th>
+                            <th>Total Purchases</th>
+                            <th>Unique Buyers</th>
+                            <th class="checkbox-col">Featured</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                <span class="product-name">{{ product.name }}</span>
+                                {% if product.is_featured %}
+                                    <span class="featured-badge">FEATURED</span>
+                                {% endif %}
+                            </td>
+                            <td class="seller-name">{{ product.seller_name }}</td>
+                            <td class="purchase-stats">{{ product.total_purchases }}</td>
+                            <td class="purchase-stats">{{ product.unique_buyers }}</td>
+                            <td class="checkbox-col">
+                                <input type="checkbox" 
+                                       class="featured-checkbox"
+                                       {% if product.is_featured %}checked{% endif %}
+                                       onchange="toggleFeatured({{ product.id }}, this)">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-message">
+                    No approved product purchases yet.
+                </div>
+            {% endif %}
+
+            <div class="actions-container">
+                <a href="{{ url_for('admin_dashboard') }}" class="back-link">
+                    ← Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFeatured(productId, checkbox) {
+            fetch(`/admin/toggle_featured/${productId}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ is_featured: checkbox.checked ? 1 : 0 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                // Show success notification
+                showNotification(data.message, 'success');
+                
+                // Update featured badge visibility
+                const row = checkbox.closest('tr');
+                const productNameCell = row.querySelector('.product-name');
+                let badge = productNameCell.querySelector('.featured-badge');
+                
+                if (checkbox.checked && !badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'featured-badge';
+                    badge.textContent = 'FEATURED';
+                    productNameCell.appendChild(badge);
+                } else if (!checkbox.checked && badge) {
+                    badge.remove();
+                }
+            })
+            .catch(err => {
+                showNotification("Error updating featured status.", 'error');
+                checkbox.checked = !checkbox.checked; // rollback on error
+            });
+        }
+
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 10px;
+                color: white;
+                font-weight: 500;
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+                background: ${type === 'success' ? 'rgba(34, 197, 94, 0.9)' : 'rgba(239, 68, 68, 0.9)'};
+                border: 1px solid ${type === 'success' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)'};
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add keyframes for notification animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 50%, #0a0a0a 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(147, 51, 234, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .user-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .user-nav p {
+            color: #e9d5ff;
+            font-weight: 500;
+        }
+
+        .user-nav a {
+            color: #c084fc;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(147, 51, 234, 0.1);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .user-nav a:hover {
+            background: rgba(147, 51, 234, 0.2);
+            border-color: rgba(147, 51, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .notification {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(236, 72, 153, 0.2));
+            border: 1px solid rgba(147, 51, 234, 0.4);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            color: #fae8ff;
+            font-weight: 500;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .notification a {
+            color: #f0abfc;
+            text-decoration: underline;
+        }
+
+        .filter-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .filter-section label {
+            color: #e9d5ff;
+            font-weight: 500;
+            margin-right: 10px;
+        }
+
+        .filter-section select {
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            min-width: 250px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-section select:hover {
+            border-color: rgba(147, 51, 234, 0.5);
+        }
+
+        .filter-section select:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+        }
+
+        h2 {
+            color: #e9d5ff;
+            font-size: 2rem;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            list-style: none;
+            margin-bottom: 40px;
+        }
+
+        .product {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .product:hover {
+            transform: translateY(-5px);
+            border-color: rgba(147, 51, 234, 0.5);
+            box-shadow: 0 10px 40px rgba(147, 51, 234, 0.2);
+        }
+
+        .featured-badge {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 2;
+        }
+
+        .heart-btn {
+            cursor: pointer;
+            font-size: 22px;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            transition: transform 0.2s ease;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .product-image-container {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product img.main-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .product:hover img.main-image {
+            transform: scale(1.05);
+        }
+
+        .product-title {
+            color: #f0abfc;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .product-title:hover {
+            color: #e879f9;
+        }
+
+        .product-description {
+            color: #d8b4fe;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            color: #a855f7;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .product-seller {
+            color: #c084fc;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .thumbnails {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(147, 51, 234, 0.2);
+        }
+
+        .thumbnails img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.6;
+            border: 2px solid rgba(147, 51, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .thumbnails img:hover {
+            opacity: 1;
+            border-color: #a855f7;
+            transform: scale(1.1);
+        }
+
+        .variant-details {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            color: #e9d5ff;
+            padding: 8px 12px;
+            background: rgba(147, 51, 234, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(147, 51, 234, 0.2);
+        }
+
+        .no-products {
+            text-align: center;
+            color: #c084fc;
+            font-size: 1.2rem;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(147, 51, 234, 0.2);
+        }
+
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #a855f7, transparent);
+            margin: 40px 0;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-section select {
+                width: 100%;
+                min-width: auto;
+            }
+
+            .user-nav {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Welcome to My Shop</h1>
+            
+            <div class="user-nav">
+                {% if 'username' in session %}
+                    <p>Hello, {{ session['username'] }}!</p>
+                    <a href="{{ url_for('profile') }}">Profile</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+                    <a href="{{ url_for('cart') }}">My Cart</a>
+                    <a href="{{ url_for('my_orders') }}">My Orders</a>
+                    
+                    {% if session.get('is_seller') %}
+                        <a href="{{ url_for('seller_dashboard') }}">My Store</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Register</a>
+                {% endif %}
+            </div>
+
+            {% if has_activity %}
+                <div class="notification">
+                    🔔 There is an activity in your orders! 
+                    {% if session.get('is_seller') %}
+                        Check your <a href="{{ url_for('seller_orders') }}">Seller Orders</a>.
+                    {% else %}
+                        Check your <a href="{{ url_for('my_orders') }}">My Orders</a>.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </header>
+
+        <div class="filter-section">
+            <form method="GET" action="{{ url_for('index') }}">
+                <label for="category">Filter by Category:</label>
+                <select name="category" id="category" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    <option value="Mobile Phones & Accessories" {% if request.args.get('category') == "Mobile Phones & Accessories" %}selected{% endif %}>
+                        Mobile Phones & Accessories
+                    </option>
+                    <option value="Laptops, Desktops & Monitors" {% if request.args.get('category') == "Laptops, Desktops & Monitors" %}selected{% endif %}>
+                        Laptops, Desktops & Monitors
+                    </option>
+                    <option value="Audio & Video Equipment" {% if request.args.get('category') == "Audio & Video Equipment" %}selected{% endif %}>
+                        Audio & Video Equipment
+                    </option>
+                    <option value="Smart Home Devices" {% if request.args.get('category') == "Smart Home Devices" %}selected{% endif %}>
+                        Smart Home Devices
+                    </option>
+                    <option value="Cameras & Photography" {% if request.args.get('category') == "Cameras & Photography" %}selected{% endif %}>
+                        Cameras & Photography
+                    </option>
+                    <option value="Wearable Technology" {% if request.args.get('category') == "Wearable Technology" %}selected{% endif %}>
+                        Wearable Technology
+                    </option>
+                </select>
+            </form>
+        </div>
+
+        <h2>🌟 Featured Products</h2>
+        
+        <ul class="products-grid">
+            {% for product in featured_products %}
+                <li class="product">
+                    {% if product.is_featured %}
+                        <div class="featured-badge">🌟 Featured</div>
+                    {% endif %}
+
+                    {% if 'username' in session %}
+                        <span class="heart-btn" onclick="toggleLike('{{ product.id }}', this)">
+                            {% if product.is_liked %}❤️{% else %}🤍{% endif %}
+                        </span>
+                    {% endif %}
+
+                    <div class="product-image-container">
+                        <img id="main-image-featured-{{ product.id }}"
+                             class="main-image"
+                             src="{{ product.image_url if product.image_url else 'https://via.placeholder.com/300x300/1a0a2e/a855f7?text=No+Image' }}"
+                             alt="{{ product.name }}">
+                    </div>
+                    
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-title">
+                        {{ product.name }}
+                    </a>
+                    
+                    <p class="product-description">{{ product.description }}</p>
+                    
+                    <div class="product-price">${{ product.price }}</div>
+                    
+                    <div class="product-seller">Seller: {{ product.seller_name }}</div>
+
+                    {% if product.variants %}
+                        <div class="thumbnails">
+                            {% for variant in product.variants %}
+                                {% if variant.image_url %}
+                                    <img src="{{ variant.image_url }}" 
+                                         onclick="changeMainImage('featured-{{ product.id }}', '{{ variant.image_url }}', 'Color: {{ variant.color }} | Price: ${{ variant.price or product.price }} | Stock: {{ variant.stock }}')" 
+                                         alt="{{ variant.color }}"
+                                         title="{{ variant.color }}">
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div id="variant-details-featured-{{ product.id }}" class="variant-details">
+                            Default view: Main product
+                        </div>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li class="no-products">No featured products available yet.</li>
+            {% endfor %}
+        </ul>
+
+        <hr class="section-divider">
+
+        <h2>Available Products</h2>
+        
+        <ul class="products-grid">
+            {% for product in products %}
+                <li class="product">
+                    {% if 'username' in session %}
+                        <span class="heart-btn" onclick="toggleLike('{{ product.id }}', this)">
+                            {% if product.is_liked %}❤️{% else %}🤍{% endif %}
+                        </span>
+                    {% endif %}
+
+                    <div class="product-image-container">
+                        <img id="main-image-{{ product.id }}"
+                             class="main-image"
+                             src="{{ product.image_url if product.image_url else 'https://via.placeholder.com/300x300/1a0a2e/a855f7?text=No+Image' }}"
+                             alt="{{ product.name }}">
+                    </div>
+                    
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-title">
+                        {{ product.name }}
+                    </a>
+                    
+                    <p class="product-description">{{ product.description }}</p>
+                    
+                    <div class="product-price">${{ product.price }}</div>
+                    
+                    <div class="product-seller">Seller: {{ product.seller_name }}</div>
+
+                    {% if product.variants %}
+                        <div class="thumbnails">
+                            {% for variant in product.variants %}
+                                {% if variant.image_url %}
+                                    <img src="{{ variant.image_url }}" 
+                                         onclick="changeMainImage('{{ product.id }}', '{{ variant.image_url }}', 'Color: {{ variant.color }} | Price: ${{ variant.price or product.price }} | Stock: {{ variant.stock }}')" 
+                                         alt="{{ variant.color }}"
+                                         title="{{ variant.color }}">
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div id="variant-details-{{ product.id }}" class="variant-details">
+                            Default view: Main product
+                        </div>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li class="no-products">No products available yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <script>
+        function changeMainImage(productId, imageUrl, details) {
+            const mainImage = document.getElementById("main-image-" + productId);
+            const variantDetails = document.getElementById("variant-details-" + productId);
+            
+            if (mainImage) {
+                mainImage.src = imageUrl;
+            }
+            
+            if (variantDetails) {
+                variantDetails.innerText = details;
+            }
+        }
+
+        async function toggleLike(productId, element) {
+            try {
+                const response = await fetch(`/toggle_like/${productId}`, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    element.innerText = data.liked ? "❤️" : "🤍";
+                } else {
+                    console.error("Error toggling like:", data.message);
+                }
+            } catch (error) {
+                console.error("Error toggling like:", error);
+            }
+        }
+    </script>
+</body>
+</html>

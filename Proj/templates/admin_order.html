@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Orders</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000000 0%, #1a0033 50%, #2d004d 100%);
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .orders-card {
+            background: rgba(20, 20, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(138, 43, 226, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .empty-orders {
+            text-align: center;
+            color: #a0a0b0;
+            font-size: 18px;
+            padding: 60px 20px;
+            background: rgba(30, 30, 45, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: rgba(30, 30, 45, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .orders-table th {
+            background: rgba(138, 43, 226, 0.2);
+            color: #e9d5ff;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .orders-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+            color: #e0e0e8;
+        }
+
+        .orders-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .orders-table tr:hover {
+            background: rgba(138, 43, 226, 0.1);
+        }
+
+        .order-id {
+            color: #a855f7;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        .buyer-name {
+            color: #f0abfc;
+            font-weight: 500;
+        }
+
+        .product-name {
+            color: #e9d5ff;
+            font-weight: 500;
+        }
+
+        .variant {
+            color: #c084fc;
+            font-size: 12px;
+        }
+
+        .quantity, .price {
+            color: #e9d5ff;
+            font-weight: 600;
+        }
+
+        .total-price {
+            color: #a855f7;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .payment-method {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status {
+            font-weight: 600;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .status-approved {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-declined {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .approve-btn, .decline-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .approve-btn {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1.5px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .approve-btn:hover {
+            background: rgba(34, 197, 94, 0.3);
+            border-color: rgba(34, 197, 94, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .decline-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1.5px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .decline-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .actions-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .orders-card {
+                padding: 25px;
+            }
+            
+            .orders-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="orders-card">
+            <h1>Admin Orders - Pending Payment</h1>
+
+            {% if orders %}
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Buyer</th>
+                            <th>Product</th>
+                            <th>Variant</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td class="order-id">#{{ order.id }}</td>
+                            <td class="buyer-name">{{ order.buyer_name }}</td>
+                            <td class="product-name">{{ order.product_name }}</td>
+                            <td class="variant">{{ order.color }}</td>
+                            <td class="quantity">{{ order.quantity }}</td>
+                            <td class="price">${{ order.price | round(2) }}</td>
+                            <td class="total-price">${{ (order.price * order.quantity) | round(2) }}</td>
+                            <td>
+                                <span class="payment-method">
+                                    {{ order.payment_method or "Pending" }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status status-{{ order.status }}">
+                                    {{ order.status | capitalize }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if order.status == "pending" %}
+                                    <div class="action-buttons">
+                                        <a href="{{ url_for('admin_approve_order', order_id=order.id) }}" class="approve-btn">
+                                            Approve
+                                        </a>
+                                        <a href="{{ url_for('admin_decline_order', order_id=order.id) }}" class="decline-btn">
+                                            Decline
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <span style="color: #a0a0b0; font-size: 12px;">
+                                        {{ order.status | capitalize }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-orders">
+                    No pending orders at the moment.
+                </div>
+            {% endif %}
+
+            <div class="actions-container">
+                <a href="{{ url_for('admin_dashboard') }}" class="back-link">
+                    ← Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

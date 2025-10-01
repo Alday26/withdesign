@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - {{ user['username'] }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000000 0%, #1a0033 50%, #2d004d 100%);
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-card {
+            background: rgba(20, 20, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(138, 43, 226, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h3 {
+            color: #e9d5ff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .profile-picture {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-picture img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #8a2be2;
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+
+        .remove-button {
+            display: block;
+            margin: 10px auto 0;
+        }
+
+        .upload-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .file-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        input[type="file"],
+        input[type="email"],
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(30, 30, 45, 0.6);
+            border: 1.5px solid rgba(138, 43, 226, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+        }
+
+        input:focus {
+            background: rgba(30, 30, 45, 0.8);
+            border-color: #8a2be2;
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.1);
+        }
+
+        input::placeholder {
+            color: #6b6b80;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #e0e0e8;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .requirements {
+            margin-top: 10px;
+            padding: 12px;
+            background: rgba(30, 30, 45, 0.4);
+            border-radius: 8px;
+            border: 1px solid rgba(138, 43, 226, 0.1);
+        }
+
+        .requirement {
+            font-size: 12px;
+            color: #ef4444;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .requirement.valid {
+            color: #22c55e;
+        }
+
+        .requirement-icon {
+            font-size: 12px;
+        }
+
+        .password-message {
+            font-size: 12px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #8a2be2 0%, #9333ea 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(138, 43, 226, 0.3);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.4);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: rgba(138, 43, 226, 0.3);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .secondary-button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .secondary-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .seller-status {
+            padding: 15px;
+            background: rgba(147, 51, 234, 0.1);
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .seller-status p {
+            color: #e9d5ff;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .home-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .home-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .profile-card {
+                padding: 25px;
+            }
+            
+            .upload-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .file-input {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="profile-card">
+            <h2>Profile - {{ user['username'] }}</h2>
+
+            <!-- Profile Picture Section -->
+            <div class="section">
+                <h3>Profile Picture</h3>
+                <div class="profile-picture">
+                    {% if user['profile_image'] %}
+                        <img src="{{ user['profile_image'] }}" alt="Profile Picture">
+                        <!-- Remove Profile Image Button -->
+                        <form method="POST" style="display:block;">
+                            <button type="submit" name="remove_image" class="secondary-button remove-button">Remove Profile Image</button>
+                        </form>
+                    {% else %}
+                        <p style="color: #a0a0b0; margin-bottom: 15px;">No profile picture uploaded yet.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Upload New Image -->
+                <form method="POST" enctype="multipart/form-data" class="upload-form">
+                    <input type="file" name="profile_image" accept="image/*" required class="file-input">
+                    <button type="submit" name="upload_image">Upload</button>
+                </form>
+            </div>
+
+            <!-- Update Info -->
+            <div class="section">
+                <form method="POST">
+                    <h3>Update Info</h3>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" name="email" value="{{ user['email'] or '' }}" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Address:</label>
+                        <input type="text" name="address" value="{{ user['address'] or '' }}" placeholder="Enter your address">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone:</label>
+                        <input type="text" name="phone" value="{{ user['phone'] or '' }}" placeholder="Enter your phone number">
+                    </div>
+                    <button type="submit" name="update_info">Save Info</button>
+                </form>
+            </div>
+
+            <!-- Change Password -->
+            <div class="section">
+                <form method="POST">
+                    <h3>Change Password</h3>
+                    <div class="form-group">
+                        <input type="password" name="current_password" id="current_password" required placeholder="Current Password">
+                        <div class="password-message" id="currentPasswordMsg"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="password" name="new_password" id="new_password" required placeholder="New Password">
+                    </div>
+
+                    <!-- Password Requirements -->
+                    <div class="requirements">
+                        <div class="requirement" id="length">
+                            <span class="requirement-icon">❌</span>
+                            <span>Minimum 7 characters</span>
+                        </div>
+                        <div class="requirement" id="number">
+                            <span class="requirement-icon">❌</span>
+                            <span>At least 1 number</span>
+                        </div>
+                        <div class="requirement" id="uppercase">
+                            <span class="requirement-icon">❌</span>
+                            <span>At least 1 uppercase letter</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" name="change_password" id="changePasswordBtn" disabled>Change Password</button>
+                </form>
+            </div>
+
+            <!-- Seller Section -->
+            <div class="section">
+                <h3>Seller Status</h3>
+                <div class="seller-status">
+                    {% if user['is_seller'] %}
+                        <p>You are a seller now! 🎉</p>
+                    {% elif user.get('has_pending_app') %}
+                        <p>Your seller application is under review. Please wait for admin approval.</p>
+                    {% else %}
+                        <a href="{{ url_for('apply_seller') }}">
+                            <button type="button">Apply to Become a Seller</button>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="{{ url_for('index') }}" class="home-button">
+                    ← Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentPasswordInput = document.getElementById("current_password");
+        const currentPasswordMsg = document.getElementById("currentPasswordMsg");
+        const newPasswordInput = document.getElementById("new_password");
+        const lengthReq = document.getElementById("length");
+        const numberReq = document.getElementById("number");
+        const uppercaseReq = document.getElementById("uppercase");
+        const changePasswordBtn = document.getElementById("changePasswordBtn");
+
+        let currentPasswordValid = false;
+        let newPasswordValid = false;
+
+        currentPasswordInput.addEventListener("input", () => {
+            const val = currentPasswordInput.value.trim();
+            if(val.length === 0){
+                currentPasswordMsg.textContent = "";
+                currentPasswordValid = false;
+                updateButtonState();
+                return;
+            }
+
+            fetch(`/check_current_password?current_password=${encodeURIComponent(val)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if(data.valid){
+                        currentPasswordMsg.textContent = "✅ Current password correct";
+                        currentPasswordMsg.style.color = "#22c55e";
+                        currentPasswordValid = true;
+                    } else {
+                        currentPasswordMsg.textContent = "❌ Current password incorrect";
+                        currentPasswordMsg.style.color = "#ef4444";
+                        currentPasswordValid = false;
+                    }
+                    updateButtonState();
+                });
+        });
+
+        function validateNewPassword() {
+            const val = newPasswordInput.value;
+            let validCount = 0;
+
+            if(val.length >= 7) {
+                lengthReq.classList.add("valid");
+                lengthReq.querySelector(".requirement-icon").textContent = "✅";
+                validCount++;
+            } else {
+                lengthReq.classList.remove("valid");
+                lengthReq.querySelector(".requirement-icon").textContent = "❌";
+            }
+
+            if(/\d/.test(val)) {
+                numberReq.classList.add("valid");
+                numberReq.querySelector(".requirement-icon").textContent = "✅";
+                validCount++;
+            } else {
+                numberReq.classList.remove("valid");
+                numberReq.querySelector(".requirement-icon").textContent = "❌";
+            }
+
+            if(/[A-Z]/.test(val)) {
+                uppercaseReq.classList.add("valid");
+                uppercaseReq.querySelector(".requirement-icon").textContent = "✅";
+                validCount++;
+            } else {
+                uppercaseReq.classList.remove("valid");
+                uppercaseReq.querySelector(".requirement-icon").textContent = "❌";
+            }
+
+            newPasswordValid = (validCount === 3);
+            updateButtonState();
+        }
+
+        function updateButtonState() {
+            changePasswordBtn.disabled = !(currentPasswordValid && newPasswordValid);
+        }
+
+        newPasswordInput.addEventListener("input", validateNewPassword);
+        window.addEventListener("load", validateNewPassword);
+    </script>
+</body>
+</html>

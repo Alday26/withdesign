@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 50%, #0a0a0a 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .dashboard-header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #9333ea, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(147, 51, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(147, 51, 234, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(147, 51, 234, 0.2);
+            border-color: rgba(147, 51, 234, 0.5);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .filter-section label {
+            font-size: 1.1rem;
+            margin-right: 15px;
+            color: #e9d5ff;
+        }
+
+        .filter-section select {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            min-width: 250px;
+        }
+
+        .filter-section select:focus {
+            outline: none;
+            border-color: #9333ea;
+            box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.2);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+            list-style: none;
+        }
+
+        .product-item {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-item:hover {
+            transform: translateY(-5px);
+            border-color: rgba(147, 51, 234, 0.5);
+            box-shadow: 0 10px 30px rgba(147, 51, 234, 0.3);
+        }
+
+        .product-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #9333ea, #ec4899);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-item:hover::before {
+            opacity: 1;
+        }
+
+        .product-image-container {
+            width: 100%;
+            height: 200px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-item:hover .product-image-container img {
+            transform: scale(1.05);
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #e9d5ff;
+        }
+
+        .out-of-stock-notif {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .product-description {
+            color: #d1d5db;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        /* Thumbnails */
+        .thumbnails {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .thumbnails img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            border: 2px solid rgba(147, 51, 234, 0.3);
+            cursor: pointer;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            object-fit: cover;
+        }
+
+        .thumbnails img:hover {
+            opacity: 1;
+            border-color: #9333ea;
+            transform: scale(1.1);
+        }
+
+        /* Product Actions */
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(147, 51, 234, 0.2);
+        }
+
+        .product-actions a {
+            flex: 1;
+            text-align: center;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-link {
+            background: rgba(147, 51, 234, 0.2);
+            color: #c084fc;
+            border: 1px solid rgba(147, 51, 234, 0.3);
+        }
+
+        .edit-link:hover {
+            background: rgba(147, 51, 234, 0.3);
+            border-color: #9333ea;
+        }
+
+        .delete-link {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .delete-link:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+        }
+
+        /* Chats Section */
+        .chats-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chats-section h2 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .chat-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .chat-box:hover {
+            border-color: rgba(147, 51, 234, 0.5);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .chat-header {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #e9d5ff;
+        }
+
+        .chat-header strong {
+            color: #c084fc;
+        }
+
+        .chat-header em {
+            color: #d8b4fe;
+        }
+
+        .chat-preview {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .chat-preview small {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        /* Back Link */
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(147, 51, 234, 0.2);
+            border-radius: 12px;
+            color: #c084fc;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(147, 51, 234, 0.2);
+            border-color: #9333ea;
+            transform: translateX(-5px);
+        }
+
+        /* Hidden Elements */
+        .variant-stock-data {
+            display: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                text-align: center;
+            }
+
+            .filter-section {
+                text-align: center;
+            }
+
+            .filter-section select {
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .dashboard-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .chats-section h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+    <script>
+        // Switch main image when clicking a thumbnail
+        function changeMainImage(productId, newUrl) {
+            const mainImg = document.getElementById("main-image-" + productId);
+            if (mainImg) {
+                mainImg.src = newUrl;
+            }
+        }
+
+        // Show out-of-stock notifications
+        function showOutOfStock() {
+            document.querySelectorAll('li[data-product-id]').forEach(li => {
+                const stockDataEl = li.querySelector('.variant-stock-data');
+                if (stockDataEl) {
+                    const stockData = stockDataEl.textContent.split(',');
+                    const notif = li.querySelector('.out-of-stock-notif');
+                    for (let s of stockData) {
+                        if (parseInt(s) <= 0) {
+                            notif.style.display = 'inline-block';
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = showOutOfStock;
+    </script>
+</head>
+<body>
+    <div class="dashboard-container">
+         Header 
+        <div class="dashboard-header">
+            <h1>My Store</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('add_product') }}" class="btn btn-primary">Add Product</a>
+                <a href="{{ url_for('seller_orders') }}" class="btn btn-secondary">Orders</a>
+            </div>
+        </div>
+
+         Category Filter 
+        <div class="filter-section">
+            <form method="GET" action="{{ url_for('seller_dashboard') }}">
+                <label for="category">Filter by Category:</label>
+                <select name="category" id="category" onchange="this.form.submit()">
+                    <option value="">-- All Categories --</option>
+                    <option value="Mobile Phones & Accessories" {% if selected_category=='Mobile Phones & Accessories' %}selected{% endif %}>Mobile Phones & Accessories</option>
+                    <option value="Laptops, Desktops & Monitors" {% if selected_category=='Laptops, Desktops & Monitors' %}selected{% endif %}>Laptops, Desktops & Monitors</option>
+                    <option value="Audio & Video Equipment" {% if selected_category=='Audio & Video Equipment' %}selected{% endif %}>Audio & Video Equipment</option>
+                    <option value="Smart Home Devices" {% if selected_category=='Smart Home Devices' %}selected{% endif %}>Smart Home Devices</option>
+                    <option value="Cameras & Photography" {% if selected_category=='Cameras & Photography' %}selected{% endif %}>Cameras & Photography</option>
+                    <option value="Wearable Technology" {% if selected_category=='Wearable Technology' %}selected{% endif %}>Wearable Technology</option>
+                </select>
+            </form>
+        </div>
+
+         Products Grid 
+        {% if products %}
+            <ul class="products-grid">
+                {% for product in products %}
+                    <li class="product-item" data-product-id="{{ product.id }}">
+                        {% set first_variant_image = (product.variants | selectattr('image_url') | map(attribute='image_url') | list | first) %}
+                        
+                        <div class="product-image-container">
+                            <img id="main-image-{{ product.id }}" 
+                                 src="{{ first_variant_image or 'https://via.placeholder.com/200' }}" 
+                                 alt="{{ product.name }}">
+                        </div>
+
+                        <div class="product-name">
+                            {{ product.name }}
+                            <span class="out-of-stock-notif" style="display:none;">Out of Stock!</span>
+                        </div>
+                        
+                        <p class="product-description">{{ product.description }}</p>
+                        <p class="product-price">${{ product.price }}</p>
+
+                        {% if product.variants %}
+                            <div class="thumbnails">
+                                {% for v in product.variants %}
+                                    {% if v.image_url %}
+                                        <img src="{{ v.image_url }}" 
+                                             alt="Variant {{ v.color }}" 
+                                             onclick="changeMainImage('{{ product.id }}', '{{ v.image_url }}')">
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="product-actions">
+                            <a href="{{ url_for('edit_product', product_id=product.id) }}" class="edit-link">Edit</a>
+                            <a href="{{ url_for('delete_product', product_id=product.id) }}" class="delete-link">Delete</a>
+                        </div>
+
+                        <span class="variant-stock-data">
+                            {% for v in product.variants %}
+                                {{ v.stock }}{% if not loop.last %},{% endif %}
+                            {% endfor %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <p>No products found in this category.</p>
+            </div>
+        {% endif %}
+
+         Customer Chats 
+        <div class="chats-section">
+            <h2>Customer Chats</h2>
+            {% if chats %}
+                {% for chat in chats %}
+                    <div class="chat-box">
+                        <div class="chat-header">
+                            Conversation with <strong>{{ chat.buyer_name }}</strong> 
+                            (about <em>{{ chat.product_name }}</em>)
+                        </div>
+                        <div class="chat-preview">
+                            Last message: {{ chat.last_message }}<br>
+                            <small>{{ chat.last_time }}</small>
+                        </div>
+                        <a href="{{ url_for('chat', product_id=chat.product_id, other_user_id=chat.buyer_id) }}" class="btn btn-primary">
+                            Open Chat
+                        </a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>No customer chats yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <a href="{{ url_for('index') }}" class="back-link">← Back to Homepage</a>
+    </div>
+</body>
+</html>

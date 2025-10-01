@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rider Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000000 0%, #1a0033 50%, #2d004d 100%);
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-card {
+            background: rgba(20, 20, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(138, 43, 226, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            color: #e9d5ff;
+            font-size: 24px;
+            font-weight: 600;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #a0a0b0;
+            font-size: 16px;
+            padding: 40px 20px;
+            background: rgba(30, 30, 45, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+        }
+
+        .deliveries-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: rgba(30, 30, 45, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .deliveries-table th {
+            background: rgba(138, 43, 226, 0.2);
+            color: #e9d5ff;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .deliveries-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+            color: #e0e0e8;
+        }
+
+        .deliveries-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .deliveries-table tr:hover {
+            background: rgba(138, 43, 226, 0.1);
+        }
+
+        .order-id {
+            color: #a855f7;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        .product-info {
+            color: #f0abfc;
+            font-weight: 500;
+        }
+
+        .buyer-info {
+            color: #e9d5ff;
+        }
+
+        .address {
+            color: #c084fc;
+            font-size: 13px;
+        }
+
+        .phone {
+            color: #e9d5ff;
+            font-weight: 500;
+        }
+
+        .status {
+            font-weight: 600;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .status-ready {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .status-out {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .status-delivered {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-returned {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .claim-btn, .start-btn, .complete-btn, .return-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .claim-btn {
+            background: linear-gradient(135deg, #8a2be2 0%, #9333ea 100%);
+            color: #ffffff;
+        }
+
+        .claim-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(138, 43, 226, 0.4);
+        }
+
+        .start-btn {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .start-btn:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .complete-btn {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .complete-btn:hover {
+            background: rgba(34, 197, 94, 0.3);
+            border-color: rgba(34, 197, 94, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .return-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .return-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .no-action {
+            color: #a0a0b0;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1.5px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            color: #fca5a5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .actions-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-card {
+                padding: 25px;
+            }
+            
+            .deliveries-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-card">
+            <h1>🚴‍♂️ Rider Dashboard</h1>
+
+            <h2>Available Deliveries</h2>
+            {% if available_orders %}
+                <table class="deliveries-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Product</th>
+                            <th>Buyer</th>
+                            <th>Address</th>
+                            <th>Phone</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in available_orders %}
+                        <tr>
+                            <td class="order-id">#{{ order.order_id }}</td>
+                            <td class="product-info">{{ order.product_name }} (x{{ order.quantity }}) - ${{ order.price }}</td>
+                            <td class="buyer-info">{{ order.buyer_name }}</td>
+                            <td class="address">{{ order.address }}</td>
+                            <td class="phone">{{ order.phone }}</td>
+                            <td>
+                                <a href="{{ url_for('rider_claim', order_id=order.order_id) }}" class="claim-btn">
+                                    🚚 Claim Delivery
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-message">
+                    No available deliveries at the moment.
+                </div>
+            {% endif %}
+
+            <h2>My Active Deliveries</h2>
+            {% if my_deliveries %}
+                <table class="deliveries-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Product</th>
+                            <th>Buyer</th>
+                            <th>Address</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in my_deliveries %}
+                        <tr>
+                            <td class="order-id">#{{ order.order_id }}</td>
+                            <td class="product-info">{{ order.product_name }} (x{{ order.quantity }}) - ${{ order.price }}</td>
+                            <td class="buyer-info">{{ order.buyer_name }}</td>
+                            <td class="address">{{ order.address }}</td>
+                            <td class="phone">{{ order.phone }}</td>
+                            <td>
+                                {% if order.delivery_status == 'ready_for_delivery' %}
+                                    <span class="status status-ready">Ready for Delivery</span>
+                                {% elif order.delivery_status == 'out_for_delivery' %}
+                                    <span class="status status-out">Out for Delivery</span>
+                                {% elif order.delivery_status == 'delivered' %}
+                                    <span class="status status-delivered">Delivered</span>
+                                {% elif order.delivery_status == 'returned_to_seller' %}
+                                    <span class="status status-returned">Returned to Seller</span>
+                                {% else %}
+                                    <span class="status">{{ order.delivery_status|capitalize }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.delivery_status == 'ready_for_delivery' %}
+                                    <a href="{{ url_for('rider_start_delivery', order_id=order.order_id) }}" class="start-btn">
+                                        🚚 Start Delivery
+                                    </a>
+                                {% elif order.delivery_status == 'out_for_delivery' %}
+                                    <div class="action-buttons">
+                                        <a href="{{ url_for('rider_complete', order_id=order.order_id) }}" class="complete-btn">
+                                            ✅ Mark Delivered
+                                        </a>
+                                        <a href="{{ url_for('rider_return_to_seller', order_id=order.order_id) }}" 
+                                           class="return-btn"
+                                           onclick="return confirm('Are you sure you want to return this order to the seller?');">
+                                           🔄 Return to Seller
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <span class="no-action">No actions available</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-message">
+                    You don't have any active deliveries.
+                </div>
+            {% endif %}
+
+            <div class="actions-container">
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    🚪 Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

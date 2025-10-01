@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000000 0%, #1a0033 50%, #2d004d 100%);
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .orders-card {
+            background: rgba(20, 20, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(138, 43, 226, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .review-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #8a2be2 0%, #9333ea 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(138, 43, 226, 0.3);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        .review-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.4);
+        }
+
+        .empty-orders {
+            text-align: center;
+            color: #a0a0b0;
+            font-size: 18px;
+            padding: 60px 20px;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: rgba(30, 30, 45, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .orders-table th {
+            background: rgba(138, 43, 226, 0.2);
+            color: #e9d5ff;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .orders-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.2);
+            color: #e0e0e8;
+        }
+
+        .orders-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .orders-table tr:hover {
+            background: rgba(138, 43, 226, 0.1);
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid rgba(138, 43, 226, 0.3);
+        }
+
+        .product-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #f0abfc;
+            margin-bottom: 5px;
+        }
+
+        .product-variant {
+            font-size: 12px;
+            color: #c084fc;
+        }
+
+        .quantity {
+            color: #e9d5ff;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .status {
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .status-pending { 
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .status-approved { 
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-shipped { 
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .status-delivered { 
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .status-cancelled { 
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status-returned { 
+            background: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            font-weight: bold;
+        }
+
+        .status-ready-delivery { 
+            background: rgba(251, 191, 36, 0.3);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            font-weight: bold;
+        }
+
+        .status-out-delivery { 
+            background: rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cancel-btn {
+            padding: 8px 16px;
+            background: rgba(107, 114, 128, 0.3);
+            color: #d1d5db;
+            border: 1.5px solid rgba(107, 114, 128, 0.4);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: rgba(107, 114, 128, 0.4);
+            border-color: rgba(107, 114, 128, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .notify-btn {
+            padding: 8px 16px;
+            background: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            border: 1.5px solid rgba(239, 68, 68, 0.4);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .notify-btn:hover {
+            background: rgba(239, 68, 68, 0.4);
+            border-color: rgba(239, 68, 68, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .continue-shopping {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .continue-shopping:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .actions-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .orders-card {
+                padding: 25px;
+            }
+            
+            .orders-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .product-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="orders-card">
+            <h1>My Orders</h1>
+            
+            <a href="{{ url_for('my_orders_delivered') }}" class="review-btn">
+                📝 To Review
+            </a>
+
+            {% if orders %}
+                <table class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Variant</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td>
+                                    <div class="product-info">
+                                        <img src="{{ order.image_url or 'https://via.placeholder.com/300x300/1a0a2e/a855f7?text=No+Image' }}" 
+                                             alt="{{ order.product_name }}" 
+                                             class="product-image">
+                                        <div class="product-details">
+                                            <div class="product-name">{{ order.product_name }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="product-variant">{{ order.color }}</td>
+                                <td class="quantity">{{ order.quantity }}</td>
+                                <td>
+                                    {% if order.delivery_status == 'returned_to_seller' %}
+                                        <span class="status status-returned">Returned to Seller</span>
+                                    {% elif order.delivery_status == 'ready_for_delivery' %}
+                                        <span class="status status-ready-delivery">Ready for Delivery</span>
+                                    {% elif order.delivery_status == 'out_for_delivery' %}
+                                        <span class="status status-out-delivery">Out for Delivery</span>
+                                    {% elif order.status == 'ready_to_delivery' %}
+                                        <span class="status status-ready-delivery">Ready to Delivery</span>
+                                    {% elif order.status == 'shipped' %}
+                                        <span class="status status-shipped">Shipped</span>
+                                    {% elif order.status == 'pending' %}
+                                        <span class="status status-pending">Pending</span>
+                                    {% elif order.status == 'approved' %}
+                                        <span class="status status-approved">Approved</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="status status-delivered">Delivered</span>
+                                    {% elif order.status == 'cancelled' %}
+                                        <span class="status status-cancelled">Cancelled</span>
+                                    {% else %}
+                                        <span class="status">{{ order.status|capitalize }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        {% if order.status in ['pending', 'approved'] %}
+                                            <!-- Cancel Order -->
+                                            <form method="POST" action="{{ url_for('cancel_order', order_id=order.id) }}" style="display:inline;">
+                                                <button type="submit" class="cancel-btn">❌ Cancel</button>
+                                            </form>
+                                        {% endif %}
+
+                                        {% if order.buyer_notified == 0 %}
+                                            <form method="POST" action="{{ url_for('notify_order', order_id=order.id) }}" style="display:inline;">
+                                                <button type="submit" class="notify-btn">🔔 Notify Me</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-orders">
+                    <p>You have no active orders yet.</p>
+                </div>
+            {% endif %}
+
+            <div class="actions-container">
+                <a href="{{ url_for('index') }}" class="continue-shopping">
+                    ← Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
